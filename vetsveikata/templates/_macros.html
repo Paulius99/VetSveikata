@@ -1,0 +1,12 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+
+{% macro status_badge(status) %}
+  {% set cls = {'booked': 'primary', 'cancelled': 'secondary', 'done': 'success'}[status] %}
+  <span class="badge text-bg-{{ cls }}">{{ status|status_lt }}</span>
+{% endmacro %}
+
+{% macro due_badge(next_due, today) %}
+  {% if not next_due %}<span class="text-muted">-</span>
+  {% elif next_due < today %}<span class="badge text-bg-danger">Pradelsta {{ next_due }}</span>
+  {% else %}<span class="badge text-bg-warning">{{ next_due }}</span>{% endif %}
+{% endmacro %}

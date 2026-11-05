@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | VetSveikata</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+  <div class="container">
+    <a class="navbar-brand fw-semibold" href="{{ url_for('main.index') }}">🐾 VetSveikata</a>
+    {% if g.user %}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Suvestinė</a></li>
+        {% if g.user.role == 'owner' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('pets.index') }}">Mano augintiniai</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('visits.book') }}">Registracija vizitui</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('visits.my_appointments') }}">Mano vizitai</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reminders.my_reminders') }}">Priminimai</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('visits.clinics') }}">Klinikos</a></li>
+        {% elif g.user.role == 'vet' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('visits.calendar') }}">Vizitų kalendorius</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('health.patients') }}">Mano pacientai</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}">Naudotojai</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.clinics') }}">Klinikos ir veterinarai</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('reminders.outbox') }}">Priminimai</a></li>
+        {% endif %}
+      </ul>
+      <span class="navbar-text text-white me-3 small">{{ g.user.full_name }} · {{ g.user.role|role_lt }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-outline-light btn-sm">Atsijungti</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+<main class="container pb-5">
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">{{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Uždaryti"></button></div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="text-center text-muted small pb-4">VetSveikata · komanda „Veterinoriai“ · sistemoje naudojami tik testiniai duomenys</footer>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>
