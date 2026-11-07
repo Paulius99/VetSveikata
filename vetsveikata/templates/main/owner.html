@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Suvestinė{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Sveiki, {{ g.user.full_name }}</h1>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Artėjantys vizitai</h2>
+        <a class="btn btn-sm btn-success" href="{{ url_for('visits.book') }}">+ Registruotis vizitui</a></div>
+      {% if upcoming %}
+      <ul class="list-group list-group-flush">
+        {% for a in upcoming %}
+        <li class="list-group-item px-0"><strong>{{ a.starts_at }}</strong> · {{ a.pet_name }} · {{ a.vet_name }}
+          <div class="small text-muted">{{ a.clinic_name }}{% if a.reason %} · {{ a.reason }}{% endif %}</div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted mb-0">Rezervuotų vizitų nėra.</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5 mb-3">Artėjančios vakcinacijos (30 d.)</h2>
+      {% if due %}
+      <ul class="list-group list-group-flush">
+        {% for v in due %}<li class="list-group-item px-0 d-flex justify-content-between">
+          <span>{{ v.pet_name }}: {{ v.name }}</span>{{ m.due_badge(v.next_due, today) }}</li>{% endfor %}
+      </ul>
+      {% else %}<p class="text-muted mb-0">Artėjančių vakcinacijų nėra.</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-12">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Mano augintiniai ({{ pets|length }})</h2>
+        <a class="btn btn-sm btn-outline-success" href="{{ url_for('pets.create') }}">+ Pridėti augintinį</a></div>
+      <div class="row g-3">
+        {% for p in pets %}
+        <div class="col-sm-6 col-md-4 col-lg-3"><a class="card card-pet text-decoration-none text-reset h-100" href="{{ url_for('pets.detail', pet_id=p.id) }}">
+          <div class="card-body"><div class="fw-semibold">{{ p.name }}</div><div class="small text-muted">{{ p.species }}{% if p.breed %}, {{ p.breed }}{% endif %}</div></div></a></div>
+        {% else %}<p class="text-muted">Dar neturite pridėtų augintinių.</p>{% endfor %}
+      </div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Suvestinė{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Sveiki, {{ g.user.full_name }}</h1>
+<p class="text-muted mb-4">{{ g.vet.clinic_name }}{% if g.vet.specialization %} · {{ g.vet.specialization }}{% endif %} · pacientų: {{ patients }}</p>
+<div class="card shadow-sm"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Vizitai per artimiausias 7 dienas</h2>
+    <a class="btn btn-sm btn-outline-success" href="{{ url_for('visits.calendar') }}">Savaitės kalendorius</a></div>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Laikas</th><th>Pacientas</th><th>Šeimininkas</th><th>Priežastis</th><th></th></tr></thead>
+    <tbody>
+    {% for a in rows %}
+      <tr{% if a.starts_at.startswith(today) %} class="table-success"{% endif %}>
+        <td>{{ a.starts_at }}</td><td><a href="{{ url_for('pets.detail', pet_id=a.pet_id) }}">{{ a.pet_name }}</a> ({{ a.species }})</td>
+        <td>{{ a.owner_name }}</td><td>{{ a.reason or '-' }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-success" href="{{ url_for('health.add_record', pet_id=a.pet_id, appointment_id=a.id) }}">Įvesti įrašą</a></td></tr>
+    {% else %}<tr><td colspan="5" class="text-muted">Vizitų nėra.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}
