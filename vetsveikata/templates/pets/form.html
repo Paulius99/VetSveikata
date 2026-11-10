@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">{{ title }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {{ m.csrf() }}
+    <div class="row">
+      <div class="col-md-6 mb-3"><label class="form-label" for="name">Vardas *</label>
+        <input class="form-control" id="name" name="name" value="{{ pet.name or '' }}" required></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="species">Rūšis *</label>
+        <select class="form-select" id="species" name="species" required>
+          <option value="">Pasirinkite...</option>
+          {% for s in species %}<option {% if pet.species == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="breed">Veislė</label>
+        <input class="form-control" id="breed" name="breed" value="{{ pet.breed or '' }}"></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="birth_date">Gimimo data</label>
+        <input class="form-control" id="birth_date" name="birth_date" type="date" value="{{ pet.birth_date or '' }}"></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="microchip">Mikroschemos numeris (15 skaitmenų)</label>
+        <input class="form-control" id="microchip" name="microchip" value="{{ pet.microchip or '' }}" pattern="[0-9]{15}"></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="photo">Nuotrauka (JPG, PNG, WEBP)</label>
+        <input class="form-control" id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,.webp"></div>
+    </div>
+    <button class="btn btn-success">Išsaugoti</button>
+    <a class="btn btn-link" href="{{ url_for('pets.index') }}">Atšaukti</a>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}

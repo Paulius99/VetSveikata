@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Mano augintiniai{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Mano augintiniai</h1>
+  <a class="btn btn-success" href="{{ url_for('pets.create') }}">+ Pridėti augintinį</a></div>
+<div class="row g-3">
+{% for p in pets %}
+  <div class="col-md-6 col-lg-4"><a class="card card-pet shadow-sm text-decoration-none text-reset h-100" href="{{ url_for('pets.detail', pet_id=p.id) }}">
+    <div class="card-body d-flex gap-3 align-items-center">
+      {% if p.photo %}<img class="pet-photo" src="{{ url_for('pets.photo', pet_id=p.id) }}" alt="{{ p.name }}">
+      {% else %}<div class="pet-photo-placeholder">🐾</div>{% endif %}
+      <div><div class="h5 mb-1">{{ p.name }}</div><div class="text-muted small">{{ p.species }}{% if p.breed %}, {{ p.breed }}{% endif %}</div>
+        {% if p.birth_date %}<div class="small">Gimė {{ p.birth_date }}</div>{% endif %}</div>
+    </div></a></div>
+{% else %}<p class="text-muted">Dar neturite pridėtų augintinių.</p>{% endfor %}
+</div>
+{% endblock %}

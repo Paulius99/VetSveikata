@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}{{ pet.name }}{% endblock %}
+{% block content %}
+<div class="card shadow-sm mb-4"><div class="card-body d-flex flex-wrap gap-4 align-items-center">
+  {% if pet.photo %}<img class="pet-photo" src="{{ url_for('pets.photo', pet_id=pet.id) }}" alt="{{ pet.name }}">
+  {% else %}<div class="pet-photo-placeholder">🐾</div>{% endif %}
+  <div class="flex-grow-1">
+    <h1 class="h3 mb-1">{{ pet.name }}</h1>
+    <div class="text-muted">{{ pet.species }}{% if pet.breed %}, {{ pet.breed }}{% endif %}</div>
+    <div class="small mt-2">Gimimo data: {{ pet.birth_date or '-' }} · Mikroschema: {{ pet.microchip or '-' }}</div>
+    {% if g.user.role != 'owner' %}<div class="small">Šeimininkas: {{ pet.owner_name }} ({{ pet.owner_email }}{% if pet.owner_phone %}, {{ pet.owner_phone }}{% endif %})</div>{% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-success" href="{{ url_for('health.history', pet_id=pet.id) }}">Sveikatos istorija</a>
+    <a class="btn btn-outline-success" href="{{ url_for('reminders.health_card', pet_id=pet.id) }}">Sveikatos kortelė PDF</a>
+    {% if g.user.role == 'owner' %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('pets.edit', pet_id=pet.id) }}">Redaguoti</a>
+      <form method="post" action="{{ url_for('pets.delete', pet_id=pet.id) }}" onsubmit="return confirm('Ar tikrai pašalinti augintinį {{ pet.name }} ir visus jo įrašus?');">
+        {{ m.csrf() }}<button class="btn btn-outline-danger">Šalinti</button></form>
+    {% elif g.user.role == 'vet' %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('health.add_record', pet_id=pet.id) }}">+ Sveikatos įrašas</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('health.add_vaccination', pet_id=pet.id) }}">+ Vakcinacija</a>
+    {% endif %}
+  </div>
+</div></div>
+
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">Svorio kitimas</h2>
+    {% if chart %}{{ chart }}{% else %}<p class="text-muted">Grafikui reikia bent dviejų matavimų.</p>{% endif %}
+    {% if g.user.role in ('owner', 'vet') %}
+    <form class="row g-2 mt-2" method="post" action="{{ url_for('pets.add_weight', pet_id=pet.id) }}">
+      {{ m.csrf() }}
+      <div class="col-auto"><input class="form-control" name="weight_kg" placeholder="Svoris, kg" required></div>
+      <div class="col-auto"><input class="form-control" name="measured_on" type="date" value="{{ today }}" max="{{ today }}"></div>
+      <div class="col-auto"><button class="btn btn-outline-success">Įrašyti svorį</button></div>
+    </form>{% endif %}
+  </div></div></div>
+  <div class="col-lg-5"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">Vakcinacijos</h2>
+    <table class="table table-sm mb-0"><thead><tr><th>Vakcina</th><th>Data</th><th>Kita</th></tr></thead><tbody>
+      {% for v in vaccinations %}<tr><td>{{ v.name }}</td><td class="text-nowrap">{{ v.given_on }}</td><td class="text-nowrap">{{ m.due_badge(v.next_due, today) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">Įrašų nėra.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div></div>
+  <div class="col-12"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Vizitai</h2>
+    <table class="table table-sm mb-0"><thead><tr><th>Laikas</th><th>Veterinaras</th><th>Klinika</th><th>Priežastis</th><th>Būsena</th></tr></thead><tbody>
+      {% for a in appointments %}<tr><td>{{ a.starts_at }}</td><td>{{ a.vet_name }}</td><td>{{ a.clinic_name }}</td><td>{{ a.reason or '-' }}</td><td>{{ m.status_badge(a.status) }}</td></tr>
+      {% else %}<tr><td colspan="5" class="text-muted">Vizitų nėra.</td></tr>{% endfor %}
+    </tbody></table>
+  </div></div></div>
+</div>
+{% endblock %}
