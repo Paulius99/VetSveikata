@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ pet.name }}: sveikatos istorija{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div><a class="small" href="{{ url_for('pets.detail', pet_id=pet.id) }}">← {{ pet.name }}</a>
+    <h1 class="h3 mb-0">E. sveikatos istorija: {{ pet.name }}</h1></div>
+  <div class="d-flex gap-2">
+    {% if g.user.role == 'vet' %}
+      <a class="btn btn-success" href="{{ url_for('health.add_record', pet_id=pet.id) }}">+ Sveikatos įrašas</a>
+      <a class="btn btn-outline-success" href="{{ url_for('health.add_vaccination', pet_id=pet.id) }}">+ Vakcinacija</a>
+    {% endif %}
+    <a class="btn btn-outline-secondary" href="{{ url_for('reminders.health_card', pet_id=pet.id) }}">Eksportuoti PDF</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% for r in records %}
+    <div class="timeline-item">
+      <div class="fw-semibold">{{ r.record_date }} · {{ r.vet_name }} <span class="text-muted fw-normal">({{ r.clinic_name }})</span></div>
+      <div>{{ r.description }}</div>
+      {% if r.diagnosis %}<div><span class="text-muted">Diagnozė:</span> {{ r.diagnosis }}</div>{% endif %}
+      {% if r.medications %}<div><span class="text-muted">Paskirti vaistai:</span> {{ r.medications }}</div>{% endif %}
+      {% if r.test_results %}<div><span class="text-muted">Tyrimų rezultatai:</span> {{ r.test_results }}</div>{% endif %}
+    </div>
+    {% else %}<p class="text-muted">Sveikatos įrašų dar nėra.</p>{% endfor %}
+  </div>
+  <div class="col-lg-4"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Vakcinacijos</h2>
+    <ul class="list-group list-group-flush">
+      {% for v in vaccinations %}<li class="list-group-item px-0"><div class="fw-semibold">{{ v.name }}</div>
+        <div class="small text-muted">{{ v.given_on }} · {{ v.vet_name }}{% if v.next_due %} · kita: {{ v.next_due }}{% endif %}</div></li>
+      {% else %}<li class="list-group-item px-0 text-muted">Įrašų nėra.</li>{% endfor %}
+    </ul>
+  </div></div></div>
+</div>
+{% endblock %}
