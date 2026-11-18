@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Mano vizitai{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Mano vizitai</h1><a class="btn btn-success" href="{{ url_for('visits.book') }}">+ Registruotis vizitui</a></div>
+{% for title, rows in (('Būsimi', upcoming), ('Praėję', past)) %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <h2 class="h5">{{ title }}</h2>
+  <table class="table align-middle mb-0">
+    <thead><tr><th>Laikas</th><th>Augintinis</th><th>Veterinaras</th><th>Klinika</th><th>Priežastis</th><th>Būsena</th><th></th></tr></thead>
+    <tbody>{% for a in rows %}
+      <tr><td>{{ a.starts_at }}</td><td>{{ a.pet_name }}</td><td>{{ a.vet_name }}</td><td>{{ a.clinic_name }}</td><td>{{ a.reason or '-' }}</td>
+        <td>{{ m.status_badge(a.status) }}</td>
+        <td class="text-end">{% if a.status == 'booked' and a.starts_at >= now %}
+          <form method="post" action="{{ url_for('visits.cancel', appointment_id=a.id) }}" onsubmit="return confirm('Atšaukti vizitą?');">
+            {{ m.csrf() }}<button class="btn btn-sm btn-outline-danger">Atšaukti</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7" class="text-muted">Vizitų nėra.</td></tr>{% endfor %}</tbody>
+  </table>
+</div></div>
+{% endfor %}
+{% endblock %}

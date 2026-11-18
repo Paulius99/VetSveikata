@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Klinikos{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Klinikos ir veterinarai</h1>
+<div class="row g-4">
+{% for c in clinics %}
+  <div class="col-md-6"><div class="card shadow-sm h-100"><div class="card-body">
+    <h2 class="h5">{{ c.name }}</h2>
+    <div class="text-muted small mb-3">{{ c.address }}{% if c.phone %} · {{ c.phone }}{% endif %}</div>
+    <ul class="list-group list-group-flush">
+      {% for v in vets if v.clinic_name == c.name %}
+      <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+        <span>{{ v.full_name }}<br><span class="small text-muted">{{ v.specialization or 'Bendroji praktika' }}</span></span>
+        {% if g.user.role == 'owner' %}<a class="btn btn-sm btn-success" href="{{ url_for('visits.book', vet_id=v.id) }}">Laisvi laikai</a>{% endif %}
+      </li>
+      {% else %}<li class="list-group-item px-0 text-muted">Veterinarų nėra.</li>{% endfor %}
+    </ul>
+  </div></div></div>
+{% endfor %}
+</div>
+{% endblock %}

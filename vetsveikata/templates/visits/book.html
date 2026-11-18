@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Registracija vizitui{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Registracija vizitui</h1>
+{% if not pets %}
+  <div class="alert alert-warning">Pirmiausia <a href="{{ url_for('pets.create') }}">pridėkite augintinį</a>.</div>
+{% else %}
+<div class="card shadow-sm mb-4"><div class="card-body">
+  <form class="row g-3 align-items-end" method="get">
+    <div class="col-md-5"><label class="form-label" for="vet_id">1. Veterinaras</label>
+      <select class="form-select" id="vet_id" name="vet_id" required>
+        <option value="">Pasirinkite...</option>
+        {% for v in vets %}<option value="{{ v.id }}" {% if v.id == vet_id %}selected{% endif %}>{{ v.full_name }} · {{ v.clinic_name }} ({{ v.specialization or 'Bendroji praktika' }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-3"><label class="form-label" for="day">2. Data</label>
+      <input class="form-control" id="day" name="day" type="date" value="{{ day.isoformat() }}" min="{{ min_day }}" max="{{ max_day }}"></div>
+    {% if pet_id %}<input type="hidden" name="pet_id" value="{{ pet_id }}">{% endif %}
+    <div class="col-md-2"><button class="btn btn-outline-success w-100">Rodyti laikus</button></div>
+  </form>
+</div></div>
+{% if vet_id %}
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h5">3. Laisvi laikai {{ day.isoformat() }}</h2>
+  {% if slots %}
+  <form method="post">
+    {{ m.csrf() }}
+    <input type="hidden" name="vet_id" value="{{ vet_id }}">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for s in slots %}{% set val = s.strftime('%Y-%m-%d %H:%M') %}
+        <input type="radio" class="btn-check" name="starts_at" id="s{{ loop.index }}" value="{{ val }}" required>
+        <label class="btn btn-outline-primary slot-btn" for="s{{ loop.index }}">{{ s.strftime('%H:%M') }}</label>
+      {% endfor %}
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4"><label class="form-label" for="pet_id">Augintinis</label>
+        <select class="form-select" id="pet_id" name="pet_id" required>
+          {% for p in pets %}<option value="{{ p.id }}" {% if p.id == pet_id %}selected{% endif %}>{{ p.name }} ({{ p.species }})</option>{% endfor %}
+        </select></div>
+      <div class="col-md-6"><label class="form-label" for="reason">Vizito priežastis</label>
+        <input class="form-control" id="reason" name="reason" placeholder="pvz. metinė apžiūra"></div>
+      <div class="col-md-2 d-flex align-items-end"><button class="btn btn-success w-100">Rezervuoti</button></div>
+    </div>
+  </form>
+  {% else %}<p class="text-muted mb-0">Šią dieną laisvų laikų nėra (savaitgalis arba viskas užimta). Pasirinkite kitą datą.</p>{% endif %}
+</div></div>
+{% endif %}
+{% endif %}
+{% endblock %}

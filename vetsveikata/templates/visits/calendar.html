@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Vizitų kalendorius{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Vizitų kalendorius</h1>
+  <div class="btn-group">
+    <a class="btn btn-outline-secondary" href="{{ url_for('visits.calendar', savaite=week - 1) }}">← Ankstesnė</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('visits.calendar') }}">Ši savaitė</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('visits.calendar', savaite=week + 1) }}">Kita →</a></div>
+</div>
+{% set names = ['Pirmadienis', 'Antradienis', 'Trečiadienis', 'Ketvirtadienis', 'Penktadienis'] %}
+<div class="row g-3">
+{% for day, rows in by_day.items() %}
+  <div class="col-lg"><div class="card shadow-sm cal-day {% if day == today %}border-success{% endif %}"><div class="card-body">
+    <div class="fw-semibold">{{ names[loop.index0] }}</div><div class="small text-muted mb-2">{{ day.isoformat() }}</div>
+    {% for a in rows %}
+      <div class="border rounded p-2 mb-2 {% if a.status == 'cancelled' %}opacity-50{% endif %}">
+        <div class="fw-semibold">{{ a.starts_at[11:] }} {{ m.status_badge(a.status) }}</div>
+        <a href="{{ url_for('pets.detail', pet_id=a.pet_id) }}">{{ a.pet_name }}</a> <span class="small text-muted">({{ a.species }})</span>
+        <div class="small">{{ a.owner_name }}{% if a.owner_phone %}, {{ a.owner_phone }}{% endif %}</div>
+        {% if a.reason %}<div class="small text-muted">{{ a.reason }}</div>{% endif %}
+        {% if a.status == 'booked' %}<a class="btn btn-sm btn-success mt-1" href="{{ url_for('health.add_record', pet_id=a.pet_id, appointment_id=a.id) }}">Įvesti įrašą</a>{% endif %}
+      </div>
+    {% else %}<div class="small text-muted">Vizitų nėra</div>{% endfor %}
+  </div></div></div>
+{% endfor %}
+</div>
+{% endblock %}
