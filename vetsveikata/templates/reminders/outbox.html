@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Priminimų laiškai{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Priminimų laiškai</h1>
+  <form method="post" action="{{ url_for('reminders.send_now') }}">{{ m.csrf() }}<button class="btn btn-success">Siųsti priminimus dabar</button></form>
+</div>
+<p class="text-muted">{% if smtp %}Laiškai siunčiami per SMTP serverį.{% else %}SMTP serveris nesukonfigūruotas, todėl laiškai įrašomi į šią dėžutę (demonstracijos režimas).{% endif %}
+  Priminimai siunčiami apie vakcinacijas, kurių terminas po 14 d. ar anksčiau, ir apie vizitus per artimiausias 2 dienas; apie kiekvieną įvykį tik vieną kartą.</p>
+{% for r in rows %}
+<div class="card shadow-sm mb-2"><div class="card-body py-2">
+  <div class="d-flex justify-content-between"><span class="fw-semibold">{{ r.subject }}</span>
+    <span class="badge text-bg-{{ 'success' if r.delivered else 'secondary' }}">{{ 'Išsiųsta' if r.delivered else 'Dėžutėje' }}</span></div>
+  <div class="small text-muted">{{ r.sent_at }} · {{ r.full_name }} &lt;{{ r.recipient }}&gt;</div>
+  <pre class="small mb-0 mt-2" style="white-space: pre-wrap">{{ r.body }}</pre>
+</div></div>
+{% else %}<p class="text-muted">Laiškų dar nėra. Spauskite „Siųsti priminimus dabar“.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Priminimai{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Priminimai</h1>
+<div class="row g-4">
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Vakcinacijų terminai</h2>
+    <table class="table table-sm mb-0"><thead><tr><th>Augintinis</th><th>Vakcina</th><th>Terminas</th></tr></thead><tbody>
+      {% for v in due %}<tr><td>{{ v.pet_name }}</td><td>{{ v.name }}</td><td>{{ m.due_badge(v.next_due, today) }}</td></tr>
+      {% else %}<tr><td colspan="3" class="text-muted">Nėra.</td></tr>{% endfor %}</tbody></table>
+  </div></div></div>
+  <div class="col-lg-7"><div class="card shadow-sm"><div class="card-body">
+    <h2 class="h5">Gauti priminimai el. paštu</h2>
+    {% for r in rows %}
+      <div class="border rounded p-2 mb-2"><div class="fw-semibold">{{ r.subject }}</div>
+        <div class="small text-muted">{{ r.sent_at }} · {{ r.recipient }}</div></div>
+    {% else %}<p class="text-muted mb-0">Priminimų dar nebuvo.</p>{% endfor %}
+  </div></div></div>
+</div>
+{% endblock %}
