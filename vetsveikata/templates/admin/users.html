@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Naudotojai{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Naudotojų paskyros</h1><a class="btn btn-success" href="{{ url_for('admin.create_user') }}">+ Nauja paskyra</a></div>
+<div class="card shadow-sm"><div class="card-body">
+<table class="table align-middle mb-0">
+  <thead><tr><th>Vardas</th><th>El. paštas</th><th>Rolė</th><th>Klinika</th><th>Būsena</th><th></th></tr></thead>
+  <tbody>{% for u in rows %}
+    <tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.role|role_lt }}</td><td>{{ u.clinic_name or '-' }}</td>
+      <td>{% if u.active %}<span class="badge text-bg-success">Aktyvi</span>{% else %}<span class="badge text-bg-danger">Užblokuota</span>{% endif %}</td>
+      <td class="text-end">{% if u.id != g.user.id %}<form method="post" action="{{ url_for('admin.toggle_user', user_id=u.id) }}">{{ m.csrf() }}
+        <button class="btn btn-sm btn-outline-{{ 'danger' if u.active else 'success' }}">{{ 'Blokuoti' if u.active else 'Atblokuoti' }}</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

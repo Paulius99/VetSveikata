@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Nauja paskyra{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Nauja paskyra</h1>
+  <form method="post">
+    {{ m.csrf() }}
+    <div class="row">
+      <div class="col-md-6 mb-3"><label class="form-label" for="full_name">Vardas ir pavardė</label>
+        <input class="form-control" id="full_name" name="full_name" value="{{ form.full_name }}" required></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="email">El. paštas</label>
+        <input class="form-control" id="email" name="email" type="email" value="{{ form.email }}" required></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="phone">Telefonas</label>
+        <input class="form-control" id="phone" name="phone" value="{{ form.phone }}"></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="password">Laikinas slaptažodis (min. 8)</label>
+        <input class="form-control" id="password" name="password" type="password" minlength="8" required></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="role">Rolė</label>
+        <select class="form-select" id="role" name="role">
+          {% for r in ('vet', 'owner', 'admin') %}<option value="{{ r }}" {% if form.role == r %}selected{% endif %}>{{ r|role_lt }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="clinic_id">Klinika (veterinarui)</label>
+        <select class="form-select" id="clinic_id" name="clinic_id"><option value="">-</option>
+          {% for c in clinics %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="specialization">Specializacija</label>
+        <input class="form-control" id="specialization" name="specialization" value="{{ form.specialization }}"></div>
+    </div>
+    <button class="btn btn-success">Sukurti</button>
+    <a class="btn btn-link" href="{{ url_for('admin.users') }}">Atšaukti</a>
+  </form>
+</div></div></div></div>
+{% endblock %}
