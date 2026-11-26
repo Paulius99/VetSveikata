@@ -1,0 +1,9 @@
+.pet-photo { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; }
+.pet-photo-placeholder { width: 120px; height: 120px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 48px; background: #e9f5ee; }
+.card-pet { transition: box-shadow .15s; }
+.card-pet:hover { box-shadow: 0 .25rem .75rem rgba(0,0,0,.1); }
+.slot-btn { min-width: 76px; }
+.stat-value { font-size: 2rem; font-weight: 600; }
+.timeline-item { border-left: 3px solid #198754; padding-left: 1rem; margin-bottom: 1rem; }
+.cal-day { min-height: 160px; }
